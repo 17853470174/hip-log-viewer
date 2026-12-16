@@ -3,7 +3,7 @@
 const byId = id => document.getElementById(id);
 const pages = {
   torque: ["力矩跟踪", "左右髋关节的指令与反馈，查看跟踪误差和不同日志的响应。"],
-  joints: ["关节运动", "查看双侧髋角、角速度、步频和电机电流。"],
+  joints: ["关节运动", "查看双侧髋角、角速度、左右髋速度差和电机电流。"],
   imu: ["IMU 与包络", "对照三轴加速度、原始与校正角速度，以及静止判定包络。"],
   state: ["状态与故障", "定位控制状态切换、故障和控制循环耗时。"],
   custom: ["自定义曲线", "从当前 CSV 选择数值列、时间列和时间单位。"]
@@ -225,14 +225,29 @@ function groups(source, page) {
       ...torque("tau_meas_" + side, "反馈力矩", "#ffbd75", "#e398f3")
     ])).concat(group("跟踪误差（反馈减指令）", "N·m", [error("l"), error("r")], true));
   }
-  if (page === "joints") return [
-    group("髋关节角度", "rad", pair("angle_l", "angle_r")),
-    group("髋关节角速度", "rad/s", pair("vel_l", "vel_r")),
-    group("步频", "Hz", [s("cadence_hz", "步频")]),
-    group("电机电流", "A", pair("iq_l", "iq_r")),
-    group("步态相位", "rad", pair("phase_l", "phase_r")),
-    group("步态幅值", "rad", pair("amp_l", "amp_r"))
-  ];
+  if (page === "joints") {
+    const [left, right] = pair("vel_l", "vel_r");
+    let difference;
+    if (left && right) {
+      source.hipVelocityDifference ??= Float64Array.from(left.values, (value, i) => value - right.values[i]);
+      difference = {
+        source, key: "hip_velocity_difference", label: "左髋 − 右髋", values: source.hipVelocityDifference
+      };
+    }
+    const gait = [
+      group("步频", "Hz", [s("cadence_hz", "步频")]),
+      group("步态相位", "rad", pair("phase_l", "phase_r")),
+      group("步态幅值", "rad", pair("amp_l", "amp_r"))
+    ];
+    return [
+      group("髋关节角度", "rad", pair("angle_l", "angle_r")),
+      group("髋关节角速度", "rad/s", [left, right]),
+      group("左右髋速度差", "rad/s", [difference]),
+      group("电机电流", "A", pair("iq_l", "iq_r")),
+      ...gait.filter(chart => chart.series.some(curve =>
+        curve.values.some(value => Number.isFinite(value) && value !== 0)))
+    ];
+  }
   if (page === "imu") return [
     group("三轴线加速度", "m/s²", xyz("acc_AXIS_mps2")),
     group("校正角速度", "rad/s", xyz("gyro_corrected_AXIS_rad_s")),
