@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>髋关节日志查看器</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="chart.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#torque"><span class="logo" aria-hidden="true">⌁</span>髋关节日志查看器</a>
+    <div class="actions">
+      <button id="demo">体验示例</button>
+      <button id="folderButton">导入文件夹</button>
+      <button id="openButton" class="primary">＋ 导入 CSV</button>
+      <input id="files" type="file" accept=".csv,.tsv,text/csv" multiple hidden>
+      <input id="folder" type="file" webkitdirectory multiple hidden>
+    </div>
+  </header>
+  <div class="layout">
+    <aside>
+      <div class="section-label">分析页面</div>
+      <nav aria-label="分析页面" id="nav">
+        <a href="#torque"><span aria-hidden="true">⌁</span> 力矩跟踪</a>
+        <a href="#joints"><span aria-hidden="true">◇</span> 关节运动</a>
+        <a href="#imu"><span aria-hidden="true">⊕</span> IMU 与包络</a>
+        <a href="#state"><span aria-hidden="true">▤</span> 状态与故障</a>
+        <a href="#custom"><span aria-hidden="true">⊞</span> 自定义曲线</a>
+      </nav>
+      <div class="section-label source-label">日志文件 <span id="sourceCount">0</span></div>
+      <div id="sources"></div>
+      <p class="local">● 本地解析 · 数据留在浏览器</p>
+    </aside>
+    <main id="drop">
+      <div id="notice" role="status" hidden></div>
+      <div class="page-head">
+        <div><h1 id="pageTitle"></h1><p id="pageDescription"></p></div>
+        <div class="actions" id="rangeControls" hidden>
+          <button id="zoomIn" aria-label="放大时间轴">＋</button>
+          <button id="zoomOut" aria-label="缩小时间轴">−</button>
+          <button id="reset">全时段</button>
+        </div>
+      </div>
+      <div id="metrics" class="metrics"></div>
+      <div id="settings"></div>
+      <div id="content"></div>
+    </main>
+  </div>
+  <footer id="timeline">
+    <div class="timeline-info">
+      <strong>统一时间轴</strong><output id="clock">00:00.000 / 00:00.000</output>
+      <span id="viewRange"></span>
+    </div>
+    <div class="transport">
+      <button id="prev" aria-label="上一采样点" title="上一采样点（←）">‹</button>
+      <button id="play" aria-label="播放" title="播放 / 暂停（空格）">▶</button>
+      <button id="next" aria-label="下一采样点" title="下一采样点（→）">›</button>
+      <select id="speed" aria-label="播放速度">
+        <option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option>
+        <option value="2">2×</option><option value="4">4×</option><option value="8">8×</option>
+      </select>
+      <div class="track"><div id="markers"></div><input id="seek" type="range" aria-label="播放时间"></div>
+      <label class="follow"><input id="follow" type="checkbox" checked> 跟随</label>
+    </div>
+  </footer>
+</body>
+</html>
