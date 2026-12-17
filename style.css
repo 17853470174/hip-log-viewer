@@ -24,6 +24,10 @@ main{min-width:0;width:100%;max-width:1640px;margin:0 auto;padding:26px 26px 0}m
 .hip-side output { display: block; color: var(--text); font: 600 13px/1.45 ui-monospace, monospace; }
 .hip-side output[data-missing] { color: var(--muted); font-family: inherit; font-weight: 400; }
 .hip-pose-note { margin-top: 7px; color: var(--muted); font-size: 12px; text-align: center; }
+.chart-faults { position: absolute; inset: 0; pointer-events: none; }
+.chart-fault { position: absolute; top: 2px; transform: translateX(-50%); width: 15px; height: 15px; padding: 0; border-radius: 50%; color: #24131b; background: #ff8698; border: 1px solid #ff8698; font: 800 11px/1 ui-monospace, monospace; pointer-events: auto; }
+.chart-fault:hover, .chart-fault:focus-visible { border-color: #fff0f2; background: #ffabb8; z-index: 1; }
+.chart-fault::after { content: ""; position: absolute; top: 13px; left: 50%; height: var(--fault-line-height); border-left: 1px dashed #ff8698a6; pointer-events: none; }
 @media (min-width: 1220px) {
   .analysis-content:has(.hip-pose[open]:not([hidden])) { grid-template-columns: minmax(0, 1fr) 284px; align-items: start; }
   .hip-pose[open] { grid-column: 2; grid-row: 1; position: sticky; top: 78px; }

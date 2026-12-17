@@ -431,19 +431,33 @@ function renderCharts(source) {
   host.append(grid);
   const actions = { zoom, reset, seek, range: setRange, refresh, timeText: positionText, axisText };
   state.charts = configs.map(config => new LogChart(config, grid, state, actions));
-  host.append(element("p", "滚轮缩放 · 框选局部 · Shift + 拖动平移 · 单击定位 · 双击恢复全时段", "help"));
+  const faultHelp = state.chartFaults.times.length ? " · 点击红色故障标记跳转" : "";
+  host.append(element("p", "滚轮缩放 · 框选局部 · Shift + 拖动平移 · 单击定位 · 双击恢复全时段" + faultHelp, "help"));
   refresh();
 }
 
-function renderMarkers(source) {
+function chartFaults(events, source, compare) {
+  const labelsByTime = new Map();
+  const add = (sourceEvents, file) => {
+    for (const { at, label, fault } of sourceEvents) {
+      if (!fault) continue;
+      if (!labelsByTime.has(at)) labelsByTime.set(at, new Set());
+      labelsByTime.get(at).add(compare ? `${file.name} · ${label}` : label);
+    }
+  };
+  if (source) add(events, source);
+  if (compare) add(LogData.events(compare), compare);
+  return { times: [...labelsByTime.keys()].sort((a, b) => a - b), labelsByTime };
+}
+
+function renderMarkers(events) {
   const host = byId("markers");
   host.replaceChildren();
-  if (!source) return;
   const [min, max] = state.domain;
   // One marker per horizontal bucket keeps dense event logs navigable.
   const bucketCount = 180;
   const buckets = new Map();
-  for (const event of LogData.events(source)) {
+  for (const event of events) {
     if (event.at < min || event.at > max) continue;
     const percent = (event.at - min) / (max - min);
     const index = Math.floor(percent * bucketCount);
@@ -465,6 +479,8 @@ function render(resetView = false) {
   const source = pageSource(state.page);
   const compare = state.page === "torque" ? comparisonFor(source) : null;
   for (const item of state.sources) item.offset = item === compare ? state.offsets.get(item.id) || 0 : 0;
+  const events = source ? LogData.events(source) : [];
+  state.chartFaults = chartFaults(events, source, compare);
   state.axisSource = source;
   hipPose.setSource(source);
   const min = source ? Math.min(source.offset, compare?.offset ?? source.offset) : 0;
@@ -500,7 +516,7 @@ function render(resetView = false) {
   if (source) addSettings(source);
   renderMetrics();
   renderCharts(source);
-  renderMarkers(source);
+  renderMarkers(events);
 }
 
 function goTo(page, resetView = false) {

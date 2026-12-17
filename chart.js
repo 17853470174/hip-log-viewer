@@ -53,8 +53,9 @@ class LogChart {
     this.canvas.setAttribute("aria-label", config.title + "曲线，滚轮缩放，点击定位时间");
     this.tooltip = element("div", undefined, "tooltip");
     this.tooltip.hidden = true;
+    this.faultMarkers = element("div", undefined, "chart-faults");
     this.base = element("canvas");
-    this.plot.append(this.canvas, this.tooltip);
+    this.plot.append(this.canvas, this.faultMarkers, this.tooltip);
     this.card.append(head, legend, this.plot);
     host.append(this.card);
     this.bind();
@@ -172,6 +173,31 @@ class LogChart {
     this.tooltip.style.left = Math.max(2, Math.min(this.hoverX + 12, width - this.tooltip.offsetWidth - 4)) + "px";
   }
 
+  renderFaultMarkers(start, end, xAt) {
+    const { times, labelsByTime } = this.state.chartFaults;
+    const markers = [];
+    const last = LogData.bounds(times, end, true);
+    // Leave enough space between buttons to keep dense logs easy to navigate.
+    const spacing = (end - start) * 18 / this.plotWidth;
+    for (let index = LogData.bounds(times, start); index < last;) {
+      const at = times[index];
+      const next = Math.min(last, Math.max(index + 1, LogData.bounds(times, at + spacing)));
+      const extra = next - index - 1;
+      const label = [`故障 · ${this.actions.timeText(at)}`, ...labelsByTime.get(at)];
+      if (extra) label.push(`附近另有 ${extra} 个故障时间点，放大后可单独定位`);
+      const marker = element("button", "!", "chart-fault");
+      marker.type = "button";
+      marker.style.left = xAt(at) + "px";
+      marker.title = label.join("\n");
+      marker.setAttribute("aria-label", label.join("，"));
+      marker.addEventListener("click", () => this.actions.seek(at, true));
+      markers.push(marker);
+      index = next;
+    }
+    this.faultMarkers.style.setProperty("--fault-line-height", (this.bottom - this.top - 5) + "px");
+    this.faultMarkers.replaceChildren(...markers);
+  }
+
   drawBase(width, height, ratio, start, end) {
     this.left = 62;
     this.top = 12;
@@ -208,6 +234,7 @@ class LogChart {
     max += pad;
     const heightPlot = this.bottom - this.top;
     const xAt = time => this.left + (time - start) * this.plotWidth / (end - start);
+    this.renderFaultMarkers(start, end, xAt);
     const yAt = value => this.bottom - (value - min) * heightPlot / (max - min);
     ctx.font = '11px ui-monospace, monospace';
     ctx.strokeStyle = "#2d3a49";
