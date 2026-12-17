@@ -18,6 +18,10 @@ let pendingDraw = 0;
 let metricTimer = 0;
 let previousFrame = null;
 let playbackFrame = 0;
+const hipPose = new HipPose(byId("hipPose"), [
+  [byId("hipLeftModel"), byId("hipLeftAngle"), plotColors[0], "l"],
+  [byId("hipRightModel"), byId("hipRightAngle"), plotColors[1], "r"]
+], refresh);
 
 function timeText(time) {
   const millis = Math.round(Math.abs(time) * 1000);
@@ -39,6 +43,7 @@ function refresh() {
   if (pendingDraw) return;
   pendingDraw = requestAnimationFrame(() => {
     pendingDraw = 0;
+    hipPose.draw(state.cursor);
     state.charts.forEach(chart => chart.draw());
   });
 }
@@ -461,6 +466,7 @@ function render(resetView = false) {
   const compare = state.page === "torque" ? comparisonFor(source) : null;
   for (const item of state.sources) item.offset = item === compare ? state.offsets.get(item.id) || 0 : 0;
   state.axisSource = source;
+  hipPose.setSource(source);
   const min = source ? Math.min(source.offset, compare?.offset ?? source.offset) : 0;
   const max = source ? Math.max(source.offset + source.duration, compare ? compare.offset + compare.duration : min) : 1;
   const previousDomain = state.domain;

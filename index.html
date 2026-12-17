@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="data.js"></script>
   <script defer src="chart.js"></script>
+  <script defer src="hip-pose.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -46,7 +47,25 @@
       </div>
       <div id="metrics" class="metrics"></div>
       <div id="settings"></div>
-      <div id="content"></div>
+      <div class="analysis-content">
+        <details id="hipPose" class="card hip-pose" open hidden>
+          <summary>双髋姿态</summary>
+          <div class="hip-pose-views">
+            <div class="hip-side hip-left">
+              <div class="hip-side-label">左髋</div>
+              <canvas id="hipLeftModel" width="440" height="440" aria-hidden="true"></canvas>
+              <output id="hipLeftAngle" aria-label="左髋角度" aria-live="off">—</output>
+            </div>
+            <div class="hip-side hip-right">
+              <div class="hip-side-label">右髋</div>
+              <canvas id="hipRightModel" width="440" height="440" aria-hidden="true"></canvas>
+              <output id="hipRightAngle" aria-label="右髋角度" aria-live="off">—</output>
+            </div>
+          </div>
+          <p class="hip-pose-note">侧视示意 · 正角向右摆</p>
+        </details>
+        <div id="content"></div>
+      </div>
     </main>
   </div>
   <footer id="timeline">
